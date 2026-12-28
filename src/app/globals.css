@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif,
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-civic-canvas: #f8fafc;
+  --color-civic-surface: #ffffff;
+  --color-civic-royal: #1e40af;
+  --color-civic-accent: #2563eb;
+  --color-civic-accent-dark: #1d4ed8;
+  --color-civic-sky: #0ea5e9;
+  --color-civic-emerald: #10b981;
+  --color-civic-gold: #facc15;
+  --color-civic-tint: #dbeafe;
+  --color-civic-soft: #eff6ff;
+  --color-civic-ink: #0f172a;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: #3b82f6;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    line-height: 1.5;
+    text-align: start;
+    overflow-wrap: break-word;
+  }
+
+  /* Balanced headings & orphan-free paragraph wrapping per modern-web-guidance */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Accessible focus indication across interactive controls */
+  :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  /* Keep form control text >= 16px on touch devices to prevent mobile auto-zoom */
+  @media (pointer: coarse) {
+    :where(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+      font-size: max(1rem, 1em);
+      min-block-size: 44px;
+    }
+  }
+
+  /* Post-interaction validation styling only (never premature :invalid on page load) */
+  :where(input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea):user-invalid {
+    border-color: #e11d48;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  /* Native top-layer <dialog> scroll containment, backdrop & drawer motion */
+  dialog:modal {
+    overscroll-behavior: contain;
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(15 23 42 / 0.52);
+    backdrop-filter: blur(2px);
+    opacity: 1;
+    transition: opacity var(--duration-normal) var(--ease-civic);
+  }
+
+  dialog[data-dialog-state="closing"]::backdrop {
+    opacity: 0;
+    transition-duration: var(--duration-fast);
+  }
+
+  @starting-style {
+    dialog::backdrop {
+      opacity: 0;
+    }
+  }
+
+  dialog .modal-panel-motion {
+    transition:
+      transform var(--duration-normal) var(--ease-civic),
+      opacity var(--duration-normal) var(--ease-civic);
+    will-change: transform, opacity;
+  }
+
+  dialog[data-placement="drawer-left"] .modal-panel-motion {
+    transform: translate3d(0, 0, 0);
+  }
+
+  dialog[data-placement="drawer-left"][data-dialog-state="closing"] .modal-panel-motion {
+    transform: translate3d(-100%, 0, 0);
+    transition-duration: var(--duration-fast);
+  }
+
+  dialog[data-placement="drawer"] .modal-panel-motion {
+    transform: translate3d(0, 0, 0);
+  }
+
+  dialog[data-placement="drawer"][data-dialog-state="closing"] .modal-panel-motion {
+    transform: translate3d(100%, 0, 0);
+    transition-duration: var(--duration-fast);
+  }
+
+  dialog[data-placement="center"] .modal-panel-motion,
+  dialog[data-placement="document"] .modal-panel-motion {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+
+  dialog[data-placement="center"][data-dialog-state="closing"] .modal-panel-motion,
+  dialog[data-placement="document"][data-dialog-state="closing"] .modal-panel-motion {
+    transform: translate3d(0, 8px, 0) scale(0.98);
+    opacity: 0;
+    transition-duration: var(--duration-fast);
+  }
+
+  @starting-style {
+    dialog[data-placement="drawer-left"] .modal-panel-motion {
+      transform: translate3d(-100%, 0, 0);
+    }
+
+    dialog[data-placement="drawer"] .modal-panel-motion {
+      transform: translate3d(100%, 0, 0);
+    }
+
+    dialog[data-placement="center"] .modal-panel-motion,
+    dialog[data-placement="document"] .modal-panel-motion {
+      transform: translate3d(0, 8px, 0) scale(0.98);
+      opacity: 0;
+    }
+  }
+}
+
+/* Visually hidden utility keeping focusable skip-links reachable on keyboard focus */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgb(15 23 42 / 0.25);
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Safe area padding for iOS/Android mobile headers & bottom navigation bars */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Crisp print layout for QR Claim Stubs and A4/Letter Official Certificates */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  aside,
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  dialog.print-dialog {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  dialog.print-dialog::backdrop {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    position: static !important;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}
